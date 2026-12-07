@@ -1,0 +1,33 @@
+# Single-species occupancy model for two surveys at each site.
+#
+# Same likelihood as the community model, for one species.
+# The priors are independent. Nothing is shared with any other species.
+# y[i] is the number of detections at site i (0, 1, or 2).
+
+model {
+  # Flat on the probability scale for the intercepts.
+  a0 ~ dlogis(0, 1)
+  b0 ~ dlogis(0, 1)
+
+  # Slopes: normal with standard deviation 2.5, the same prior used for the
+  # community mean slopes in the hierarchical model.
+  for (c in 1:Kpsi) {
+    a[c] ~ dnorm(0, 1 / (2.5 * 2.5))
+  }
+  for (c in 1:Kp) {
+    b[c] ~ dnorm(0, 1 / (2.5 * 2.5))
+  }
+
+  psi0 <- ilogit(a0)
+  p0 <- ilogit(b0)
+
+  for (i in 1:N) {
+    logit(psi[i]) <- a0 + inprod(X[i, ], a)
+    logit(p[i]) <- b0 + inprod(W[i, ], b)
+
+    binom.coef[i] <- 1 + equals(y[i], 1)
+    L[i] <- psi[i] * binom.coef[i] * pow(p[i], y[i]) * pow(1 - p[i], 2 - y[i]) +
+            (1 - psi[i]) * equals(y[i], 0)
+    ones[i] ~ dbern(L[i])
+  }
+}
