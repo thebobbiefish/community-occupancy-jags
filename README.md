@@ -1,6 +1,6 @@
 # Sharing strength across species
 
-I am Bobbie J Suarez, a quantitative ecologist. For my MS thesis at the University of Hawaiʻi at Hilo I worked with reef-fish diver surveys from NOAA's Coral Reef Ecosystem Program (CREP). A diver can swim past a fish that was there. Some species, including many squirrelfishes and soldierfishes (family Holocentridae), turn up at only a handful of sites. A model fit to one of those species on its own has very little to go on.
+Working with reef-fish diver surveys from NOAA's Coral Reef Ecosystem Program (CREP). A diver can swim past a fish that was there. Some species, including many squirrelfishes and soldierfishes (family Holocentridae), turn up at only a handful of sites. A model fit to one of those species on its own has very little to go on.
 
 This repository is a self-contained demonstration of the model I use for that problem: a Bayesian hierarchical community occupancy model. Species are analyzed together. Each species keeps its own occupancy and its own detection, and those species values are tied to a shared community distribution. Species with a lot of data mostly determine their own estimates. Species with little data borrow strength from the rest of the community.
 
