@@ -1,0 +1,2 @@
+"data","n_sites","n_species","n_surveys","sim_seed","init_seed","n_chains","adapt","burn","iter","thin","kept_per_chain","max_rhat_community","min_neff_community","elapsed_min","jags_version","rjags_version","r_version"
+"simulated",250,10,2,2026,11,3,1000,2000,4000,2,2000,1.024824,108.1978,6.459673,"4.3.2","4.15","4.3.3"

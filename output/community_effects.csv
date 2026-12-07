@@ -1,0 +1,5 @@
+"covariate","process","label","median","lcl","ucl","truth","rhat","n_eff","p_positive","covers_truth","excludes_zero"
+"depth","occupancy","Depth on occupancy",-0.772912,-1.099646,-0.500981,-0.65,1.003061,1324.708744,0,TRUE,TRUE
+"relief","occupancy","Relief on occupancy",0.904237,0.650244,1.187161,0.8,1.004262,1414.23965,1,TRUE,TRUE
+"visibility","detection","Visibility on detection",0.678127,0.4582,0.922973,0.7,1.000964,1552.53974,1,TRUE,TRUE
+"current","detection","Current on detection",-0.515827,-0.695941,-0.321136,-0.5,1.001589,2025.507262,0.000167,TRUE,TRUE

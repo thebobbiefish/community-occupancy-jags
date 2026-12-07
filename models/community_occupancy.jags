@@ -1,0 +1,63 @@
+# Community occupancy model for two surveys at each site.
+#
+# y[i, k] is the number of detections of species k at site i (0, 1, or 2).
+# X holds standardized occupancy covariates. W holds standardized detection covariates.
+# Species parameters are centered on community means (non-centered parameterization):
+#   a0[k] = mu.a0 + sd.a0 * e.a0[k]
+# and the same pattern is used for detection and for every slope.
+
+model {
+  # Community mean intercepts. In JAGS, dlogis(0, 1) has scale 1.
+  # The inverse logit of that distribution is uniform on (0, 1).
+  mu.a0 ~ dlogis(0, 1)
+  mu.b0 ~ dlogis(0, 1)
+
+  # Spread of the species intercepts: half-normal with scale 1.
+  sd.a0 ~ dnorm(0, 1) T(0, )
+  sd.b0 ~ dnorm(0, 1) T(0, )
+
+  # Community mean slopes. Precision 1/2.5^2 is a standard deviation of 2.5.
+  for (c in 1:Kpsi) {
+    mu.a[c] ~ dnorm(0, 1 / (2.5 * 2.5))
+    sd.a[c] ~ dnorm(0, 1) T(0, )
+  }
+  for (c in 1:Kp) {
+    mu.b[c] ~ dnorm(0, 1 / (2.5 * 2.5))
+    sd.b[c] ~ dnorm(0, 1) T(0, )
+  }
+
+  for (k in 1:K) {
+    e.a0[k] ~ dnorm(0, 1)
+    e.b0[k] ~ dnorm(0, 1)
+    a0[k] <- mu.a0 + sd.a0 * e.a0[k]
+    b0[k] <- mu.b0 + sd.b0 * e.b0[k]
+
+    for (c in 1:Kpsi) {
+      e.a[k, c] ~ dnorm(0, 1)
+      a[k, c] <- mu.a[c] + sd.a[c] * e.a[k, c]
+    }
+    for (c in 1:Kp) {
+      e.b[k, c] ~ dnorm(0, 1)
+      b[k, c] <- mu.b[c] + sd.b[c] * e.b[k, c]
+    }
+
+    # Occupancy and detection at average covariates (the covariates are standardized).
+    psi0[k] <- ilogit(a0[k])
+    p0[k] <- ilogit(b0[k])
+
+    for (i in 1:N) {
+      logit(psi[i, k]) <- a0[k] + inprod(X[i, ], a[k, ])
+      logit(p[i, k]) <- b0[k] + inprod(W[i, ], b[k, ])
+
+      # Marginal likelihood of the two-survey count.
+      # The binomial coefficient is 2 when the species is seen on exactly one survey
+      # and 1 when it is seen twice or not at all.
+      # A count of zero can come from a true absence or from two missed detections.
+      binom.coef[i, k] <- 1 + equals(y[i, k], 1)
+      L[i, k] <- psi[i, k] * binom.coef[i, k] *
+                   pow(p[i, k], y[i, k]) * pow(1 - p[i, k], 2 - y[i, k]) +
+                 (1 - psi[i, k]) * equals(y[i, k], 0)
+      ones[i, k] ~ dbern(L[i, k])
+    }
+  }
+}

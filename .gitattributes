@@ -1,0 +1,6 @@
+*.R text eol=crlf
+*.jags text eol=crlf
+*.md text eol=crlf
+*.txt text eol=crlf
+*.png binary
+*.rds binary
